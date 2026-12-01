@@ -12,15 +12,15 @@
   <script src="js/script.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#home">Негізгі мазмұнға өту</a>
+  <a class="skip-link" href="#hero">Негізгі мазмұнға өту</a>
   <header class="site-header">
-    <a class="brand" href="#home" aria-label="DysMath KZ — басты бет">
+    <a class="brand" href="#hero" aria-label="DysMath KZ — басты бет">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="13" fill="currentColor"/><path d="M12 12h16M20 12v16M12 20h16M12 28h16" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="#FFE58D"/></svg></span>
       <span class="brand-name">DysMath <b>KZ</b></span>
     </a>
     <button class="menu-toggle" type="button" aria-label="Мәзірді ашу" aria-expanded="false"><span></span><span></span></button>
     <nav class="main-nav" aria-label="Негізгі мәзір">
-      <a class="nav-link is-active" href="#home">Басты бет</a>
+      <a class="nav-link is-active" href="#hero">Басты бет</a>
       <a class="nav-link" href="#lessons">Сабақтар</a>
       <a class="nav-link" href="#task-solver">Задача</a>
       <a class="nav-link" href="#games">Ойындар</a>
@@ -32,7 +32,7 @@
   </header>
 
   <main id="home" tabindex="-1">
-    <section class="hero page-width" aria-labelledby="hero-title">
+    <section class="hero page-width" id="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <div class="welcome-pill"><span class="welcome-sparkle">✦</span> БІЛІМ ӘЛЕМІНЕ ҚОШ КЕЛДІҢ!</div>
         <h1 id="hero-title">Сәлем, кішкентай<br><span>математик!</span></h1>
@@ -146,6 +146,7 @@
   </dialog>
   <dialog class="lesson-dialog" id="lesson-dialog" aria-labelledby="lesson-title">
     <div class="lesson-player">
+      <div class="task-size-controls" role="group" aria-label="Тапсырма мәтінінің өлшемі"><span>Тапсырма мәтіні</span><button id="task-zoom-out" type="button" aria-label="Тапсырманы кішірейту">A−</button><button id="task-zoom-in" type="button" aria-label="Тапсырманы үлкейту">A+</button><button id="task-zoom-reset" type="button">Қалыпты</button></div>
       <button class="lesson-close" type="button" id="close-lesson" aria-label="Сабақты жабу">×</button>
       <section class="speech-panel" aria-label="Дыбыстық көмекші">
         <div class="speech-actions">
@@ -167,8 +168,11 @@
   <dialog class="game-dialog" id="game-dialog" aria-labelledby="game-title">
     <div class="game-player"><button class="game-close" id="close-game" type="button" aria-label="Ойынды жабу">×</button><div id="game-content"></div></div>
   </dialog>
-  <footer class="site-footer"><a class="brand footer-brand" href="#home"><span class="brand-mark" aria-hidden="true">∑</span><span class="brand-name">DysMath <b>KZ</b></span></a><span>Математиканы бірге үйренейік! <span class="footer-heart">♥</span></span><span>© <span id="year"></span> DysMath KZ</span></footer>
+  <footer class="site-footer"><a class="brand footer-brand" href="#hero"><span class="brand-mark" aria-hidden="true">∑</span><span class="brand-name">DysMath <b>KZ</b></span></a><span>Математиканы бірге үйренейік! <span class="footer-heart">♥</span></span><span>© <span id="year"></span> DysMath KZ</span></footer>
 </body>
 </html>
+
+
+
 
 
