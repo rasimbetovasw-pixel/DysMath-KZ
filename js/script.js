@@ -97,6 +97,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const speechStatus = document.querySelector("#speech-status");
   const speechSynthesis = window.speechSynthesis;
   const speechSupported = Boolean(speechSynthesis && window.SpeechSynthesisUtterance);
+  const instructionAudio = new Audio();
+  const instructionAudioSources = {
+    numbers: "assets/audio/instruction-numbers.mp3",
+    addition: "assets/audio/instruction-addition.mp3",
+    subtraction: "assets/audio/instruction-subtraction.mp3",
+    multiplication: "assets/audio/instruction-multiplication.mp3",
+    division: "assets/audio/instruction-division.mp3"
+  };
   let availableVoices = [];
   let selectedVoice = null;
   let kazakhVoiceAvailable = false;
@@ -229,15 +237,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateSpeechButtons() {
     const canSpeak = speechSupported && speechEnabledToggle.checked && Boolean(selectedVoice);
+    const hasInstructionAudio = Boolean(instructionAudioSources[currentTopicKey]);
     document.querySelector("#speak-question").disabled = !canSpeak;
-    document.querySelector("#speak-instruction").disabled = !canSpeak;
-    document.querySelector("#stop-speech").disabled = !speechSupported;
+    document.querySelector("#speak-instruction").disabled = !speechEnabledToggle.checked || (!hasInstructionAudio && !canSpeak);
+    document.querySelector("#stop-speech").disabled = !speechSupported && !hasInstructionAudio;
     speechRateInput.disabled = !speechSupported;
   }
 
   function refreshSpeechVoices(voiceListLoaded = false) {
     if (!speechSupported) {
-      speechVoiceNote.textContent = "Бұл браузер Web Speech API дыбыстауын қолдамайды.";
+      speechVoiceNote.textContent = "Қазақша сабақ нұсқаулығы ElevenLabs дауысымен дайын. Есепті дыбыстау үшін браузер Web Speech API қолдауы керек.";
       speechVoiceNote.classList.add("is-warning");
       updateSpeechButtons();
       return;
@@ -318,6 +327,24 @@ document.addEventListener("DOMContentLoaded", () => {
     utterance.onerror = () => { speechStatus.textContent = "Дыбыстау іске аспады. Браузер дыбысын тексер."; };
     speechStatus.textContent = "Дыбыс дайындалып жатыр…";
     speechSynthesis.speak(utterance);
+  }
+
+  function playLessonInstruction() {
+    const source = instructionAudioSources[currentTopicKey];
+    if (!speechEnabledToggle.checked) return;
+    if (!source) {
+      speak(getSpeechInstruction());
+      return;
+    }
+    if (speechSupported) speechSynthesis.cancel();
+    instructionAudio.pause();
+    instructionAudio.src = source;
+    instructionAudio.playbackRate = Number(speechRateInput.value);
+    speechStatus.textContent = "Қазақша нұсқаулықты оқып жатырмын…";
+    instructionAudio.onended = () => { speechStatus.textContent = "Оқу аяқталды."; };
+    instructionAudio.play().catch(() => {
+      speechStatus.textContent = "Дыбысты іске қосу мүмкін болмады. Қайта басып көр.";
+    });
   }
 
   function openProfileEditor() {
@@ -461,6 +488,7 @@ document.addEventListener("DOMContentLoaded", () => {
       currentStepIndex = 0;
       currentAnswerState = null;
       selectedAnswer = null;
+      updateSpeechButtons();
       renderLessonQuestion();
       lessonDialog.showModal();
     });
@@ -469,23 +497,26 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelector("#close-lesson").addEventListener("click", () => lessonDialog.close());
   lessonDialog.addEventListener("close", () => {
     if (speechSupported) speechSynthesis.cancel();
+    instructionAudio.pause();
   });
   document.querySelector("#speak-question").addEventListener("click", () => {
     const question = currentLesson?.questions[currentQuestionIndex];
     if (question) speak(question.prompt);
   });
-  document.querySelector("#speak-instruction").addEventListener("click", () => speak(getSpeechInstruction()));
+  document.querySelector("#speak-instruction").addEventListener("click", playLessonInstruction);
   document.querySelector("#stop-speech").addEventListener("click", () => {
-    if (!speechSupported) return;
-    speechSynthesis.cancel();
+    if (speechSupported) speechSynthesis.cancel();
+    instructionAudio.pause();
+    instructionAudio.currentTime = 0;
     speechStatus.textContent = "Дыбыс тоқтатылды.";
   });
   speechEnabledToggle.addEventListener("change", () => {
     accessibilitySettings.soundEnabled = speechEnabledToggle.checked;
     saveAccessibilitySettings();
     if (accessSoundToggle) accessSoundToggle.checked = accessibilitySettings.soundEnabled;
-    if (!speechEnabledToggle.checked && speechSupported) {
-      speechSynthesis.cancel();
+    if (!speechEnabledToggle.checked) {
+      if (speechSupported) speechSynthesis.cancel();
+      instructionAudio.pause();
       speechStatus.textContent = "Дыбыс өшірулі.";
     } else {
       speechStatus.textContent = "";
@@ -496,6 +527,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const rate = Number(speechRateInput.value);
     speechRateValue.value = `${rate.toFixed(1)}×`;
     speechRateValue.textContent = speechRateValue.value;
+    instructionAudio.playbackRate = rate;
     if (profile) {
       profile.speechRate = rate;
       saveProfile(profile);
