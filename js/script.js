@@ -272,7 +272,7 @@ document.addEventListener("DOMContentLoaded", () => {
       speechVoiceNote.textContent = `Қазақша дауыс таңдалды: ${kazakhVoice.name}.`;
       speechVoiceNote.classList.remove("is-warning");
     } else if (selectedVoice) {
-      speechVoiceNote.textContent = `Қазақша дауыс қолжетімді емес. Браузердегі ${selectedVoice.name} (${selectedVoice.lang || "тілі белгісіз"}) дауысы қолданылады; қазақша айтылым өзгеше болуы мүмкін.`;
+      speechVoiceNote.textContent = `Сабақ нұсқаулығы ElevenLabs қазақша дауысымен оқылады. Есепті оқу үшін браузердің ${selectedVoice.name} (${selectedVoice.lang || "тілі белгісіз"}) дауысы қолданылады.`;
       speechVoiceNote.classList.add("is-warning");
     }
     updateSpeechButtons();
