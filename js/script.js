@@ -1092,3 +1092,56 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 })();
 
+
+/* Section navigation: keep the home screen uncluttered. */
+(() => {
+  const main = document.querySelector("#home");
+  if (!main) return;
+  const pages = [...main.querySelectorAll(":scope > section[id]")];
+  const links = [...document.querySelectorAll('a[href^="#"]')];
+  function showPage(id, updateHistory = false) {
+    const targetId = id === "home" ? "hero" : id;
+    const page = pages.find((item) => item.id === targetId) || pages.find((item) => item.id === "hero");
+    if (!page) return;
+    pages.forEach((item) => { item.hidden = item !== page; });
+    document.querySelectorAll(".nav-link").forEach((link) => {
+      const active = link.hash === `#${page.id}`;
+      link.classList.toggle("is-active", active);
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    if (updateHistory && location.hash !== `#${page.id}`) history.pushState(null, "", `#${page.id}`);
+    window.scrollTo({ top: 0, behavior: "auto" });
+    page.focus({ preventScroll: true });
+  }
+  links.forEach((link) => link.addEventListener("click", (event) => {
+    const id = link.hash.slice(1);
+    if (!pages.some((page) => page.id === id)) return;
+    event.preventDefault();
+    showPage(id, true);
+    document.querySelector(".main-nav")?.classList.remove("is-open");
+    document.querySelector(".menu-toggle")?.setAttribute("aria-expanded", "false");
+  }));
+  window.addEventListener("popstate", () => showPage(location.hash.slice(1)));
+  showPage(location.hash.slice(1) || "hero");
+})();
+
+/* Large, child-friendly task text controls. */
+(() => {
+  const player = document.querySelector(".lesson-player");
+  const controls = document.querySelector(".task-size-controls");
+  if (!player || !controls) return;
+  let level = Number(localStorage.getItem("dysmathTaskZoom") || 0);
+  const apply = () => {
+    player.dataset.taskZoom = String(level);
+    localStorage.setItem("dysmathTaskZoom", String(level));
+    document.querySelector("#task-zoom-out").disabled = level <= 0;
+    document.querySelector("#task-zoom-in").disabled = level >= 3;
+    document.querySelector("#task-zoom-reset").disabled = level === 0;
+  };
+  document.querySelector("#task-zoom-in").addEventListener("click", () => { level = Math.min(3, level + 1); apply(); });
+  document.querySelector("#task-zoom-out").addEventListener("click", () => { level = Math.max(0, level - 1); apply(); });
+  document.querySelector("#task-zoom-reset").addEventListener("click", () => { level = 0; apply(); });
+  apply();
+})();
+
